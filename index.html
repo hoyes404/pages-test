@@ -409,8 +409,7 @@
     function analyzeData() {
       const raw = document.getElementById('raw-data').value;
       const nums = raw
-        .split(/[\s,、
-	]+/)
+        .split(/[\s,、\n\t]+/)
         .map(v => parseFloat(v))
         .filter(v => !isNaN(v));
 
