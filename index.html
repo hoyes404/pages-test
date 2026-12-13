@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GitHub Pages 動作確認</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="container">
+    <h1>GitHub Pages テストページ</h1>
+    <p>このページが表示されていれば、HTML/CSS/JSの配信は正常に動作しています。</p>
+
+    <div class="card">
+      <h2>動作確認</h2>
+      <p id="status-text">ボタンを押してJavaScriptの動作を確認できます。</p>
+      <button id="action-btn" type="button">テスト実行</button>
+    </div>
+  </main>
+
+  <script>
+    const btn = document.getElementById('action-btn');
+    const statusText = document.getElementById('status-text');
+    let count = 0;
+
+    btn.addEventListener('click', () => {
+      count += 1;
+      const now = new Date().toLocaleTimeString('ja-JP');
+      statusText.textContent = `正常に動作しました（実行回数: ${count}回 / ${now}）`;
+    });
+  </script>
+</body>
+</html>
