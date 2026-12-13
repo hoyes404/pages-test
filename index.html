@@ -3,31 +3,491 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>GitHub Pages 動作確認</title>
-  <link rel="stylesheet" href="style.css">
+  <title>Quick Data & Sim Tool</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent-bg: #eff6ff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 1rem;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 1rem;
+    }
+
+    header h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    header p {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    /* タブ切り替え（スマホで片手操作しやすいサイズ） */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .tab-btn {
+      padding: 0.7rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.1rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+
+    .card h2 {
+      font-size: 1rem;
+      margin-bottom: 0.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* 数値サマリーグリッド */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.6rem;
+      margin-top: 0.75rem;
+    }
+
+    .metric-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.65rem;
+      text-align: center;
+    }
+
+    .metric-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .metric-value {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-top: 0.15rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* スライダーUI */
+    .control-group {
+      margin-bottom: 1rem;
+    }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .control-val {
+      font-weight: 700;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 6px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* テキストエリア＆ボタン */
+    textarea {
+      width: 100%;
+      height: 110px;
+      padding: 0.65rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85rem;
+      resize: vertical;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.6rem;
+    }
+
+    .btn {
+      padding: 0.55rem 0.9rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    /* CSSだけで描画する横棒グラフ */
+    .bar-list {
+      margin-top: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .bar-item {
+      display: grid;
+      grid-template-columns: 75px 1fr 48px;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+    }
+
+    .bar-track {
+      background: var(--bg);
+      height: 14px;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      background: var(--primary);
+      height: 100%;
+      transition: width 0.2s ease;
+    }
+
+    .bar-count {
+      text-align: right;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .note {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 0.5rem;
+    }
+  </style>
 </head>
 <body>
-  <main class="container">
-    <h1>GitHub Pages テストページ</h1>
-    <p>このページが表示されていれば、HTML/CSS/JSの配信は正常に動作しています。</p>
+  <div class="container">
+    <header>
+      <h1>Quick Data & Sim Tool</h1>
+      <p>クライアントサイド完結型・簡易集計＆パラメーター感度確認</p>
+    </header>
 
-    <div class="card">
-      <h2>動作確認</h2>
-      <p id="status-text">ボタンを押してJavaScriptの動作を確認できます。</p>
-      <button id="action-btn" type="button">テスト実行</button>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('sim', this)">1. パラメーター試算</button>
+      <button class="tab-btn" onclick="switchTab('stats', this)">2. 数値データ集計</button>
     </div>
-  </main>
+
+    <!-- パネル1：パラメーター感度シミュレーション -->
+    <div id="panel-sim" class="panel active">
+      <div class="card">
+        <h2>条件設定（スライダー操作）</h2>
+
+        <div class="control-group">
+          <div class="control-header">
+            <span>対象数量 / 日次処理量（件）</span>
+            <span class="control-val" id="val-qty">120</span>
+          </div>
+          <input type="range" id="in-qty" min="10" max="500" step="10" value="120" oninput="updateSim()">
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <span>1件あたり単価 / 効果値（円）</span>
+            <span class="control-val" id="val-unit">850</span>
+          </div>
+          <input type="range" id="in-unit" min="100" max="3000" step="50" value="850" oninput="updateSim()">
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <span>ロス率 / 変動コスト率（%）</span>
+            <span class="control-val" id="val-loss">15%</span>
+          </div>
+          <input type="range" id="in-loss" min="0" max="60" step="1" value="15" oninput="updateSim()">
+        </div>
+
+        <div class="control-group" style="margin-bottom:0;">
+          <div class="control-header">
+            <span>固定コスト / 基準経費（円）</span>
+            <span class="control-val" id="val-fixed">45,000</span>
+          </div>
+          <input type="range" id="in-fixed" min="0" max="200000" step="5000" value="45000" oninput="updateSim()">
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>計算結果サマリー</h2>
+        <div class="metrics-grid">
+          <div class="metric-box">
+            <div class="metric-label">総効果額</div>
+            <div class="metric-value" id="res-gross">-</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">純利益（差引）</div>
+            <div class="metric-value" id="res-net">-</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">損益分岐数量</div>
+            <div class="metric-value" id="res-bep">-</div>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" onclick="copyShareUrl()">現在の設定URLをコピー</button>
+        </div>
+        <p class="note" id="share-msg">※スライダーの値はURLパラメータに自動反映されます。</p>
+      </div>
+    </div>
+
+    <!-- パネル2：貼り付けデータ即時集計 -->
+    <div id="panel-stats" class="panel">
+      <div class="card">
+        <h2>数値リスト / CSV貼り付け</h2>
+        <textarea id="raw-data" placeholder="カンマ区切り、スペース区切り、または改行区切りで数値を貼り付けてください。">12.4, 15.1, 14.8, 18.2, 22.0, 13.5, 16.7, 19.4, 14.2, 15.9, 25.3, 17.1</textarea>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="analyzeData()">集計実行</button>
+          <button class="btn" onclick="clearData()">クリア</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>基本統計量</h2>
+        <div class="metrics-grid">
+          <div class="metric-box">
+            <div class="metric-label">件数 (N)</div>
+            <div class="metric-value" id="st-count">-</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">平均値</div>
+            <div class="metric-value" id="st-mean">-</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">中央値</div>
+            <div class="metric-value" id="st-median">-</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">最小値</div>
+            <div class="metric-value" id="st-min">-</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">最大値</div>
+            <div class="metric-value" id="st-max">-</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">標準偏差</div>
+            <div class="metric-value" id="st-std">-</div>
+          </div>
+        </div>
+
+        <h2 style="margin-top: 1.25rem;">簡易ヒストグラム（4区間分布）</h2>
+        <div id="histogram" class="bar-list"></div>
+      </div>
+    </div>
+  </div>
 
   <script>
-    const btn = document.getElementById('action-btn');
-    const statusText = document.getElementById('status-text');
-    let count = 0;
+    // タブ切り替え
+    function switchTab(tabName, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('panel-' + tabName).classList.add('active');
+    }
 
-    btn.addEventListener('click', () => {
-      count += 1;
-      const now = new Date().toLocaleTimeString('ja-JP');
-      statusText.textContent = `正常に動作しました（実行回数: ${count}回 / ${now}）`;
-    });
+    // URLパラメータから初期値を復元
+    function loadFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.has('qty')) document.getElementById('in-qty').value = params.get('qty');
+      if (params.has('unit')) document.getElementById('in-unit').value = params.get('unit');
+      if (params.has('loss')) document.getElementById('in-loss').value = params.get('loss');
+      if (params.has('fixed')) document.getElementById('in-fixed').value = params.get('fixed');
+    }
+
+    // シミュレーション計算＆URL同期
+    function updateSim() {
+      const qty = Number(document.getElementById('in-qty').value);
+      const unit = Number(document.getElementById('in-unit').value);
+      const loss = Number(document.getElementById('in-loss').value);
+      const fixed = Number(document.getElementById('in-fixed').value);
+
+      document.getElementById('val-qty').textContent = qty.toLocaleString();
+      document.getElementById('val-unit').textContent = unit.toLocaleString();
+      document.getElementById('val-loss').textContent = loss + '%';
+      document.getElementById('val-fixed').textContent = fixed.toLocaleString();
+
+      const effectiveUnit = unit * (1 - loss / 100);
+      const gross = Math.round(qty * effectiveUnit);
+      const net = gross - fixed;
+      const bep = effectiveUnit > 0 ? Math.ceil(fixed / effectiveUnit) : Infinity;
+
+      document.getElementById('res-gross').textContent = gross.toLocaleString() + '円';
+      const netEl = document.getElementById('res-net');
+      netEl.textContent = (net >= 0 ? '+' : '') + net.toLocaleString() + '円';
+      netEl.style.color = net >= 0 ? '#059669' : '#dc2626';
+      document.getElementById('res-bep').textContent = isFinite(bep) ? bep.toLocaleString() + '件' : '算出不可';
+
+      // ブラウザ履歴を汚さずにURLクエリを更新
+      const url = new URL(window.location);
+      url.searchParams.set('qty', qty);
+      url.searchParams.set('unit', unit);
+      url.searchParams.set('loss', loss);
+      url.searchParams.set('fixed', fixed);
+      window.history.replaceState({}, '', url);
+    }
+
+    function copyShareUrl() {
+      navigator.clipboard.writeText(window.location.href).then(() => {
+        document.getElementById('share-msg').textContent = 'URLをクリップボードにコピーしました！';
+      });
+    }
+
+    // データ集計処理
+    function analyzeData() {
+      const raw = document.getElementById('raw-data').value;
+      const nums = raw
+        .split(/[\s,、
+	]+/)
+        .map(v => parseFloat(v))
+        .filter(v => !isNaN(v));
+
+      if (nums.length === 0) {
+        ['st-count', 'st-mean', 'st-median', 'st-min', 'st-max', 'st-std'].forEach(id => {
+          document.getElementById(id).textContent = '-';
+        });
+        document.getElementById('histogram').innerHTML = '<p class="note">有効な数値がありません。</p>';
+        return;
+      }
+
+      const sorted = [...nums].sort((a, b) => a - b);
+      const n = sorted.length;
+      const sum = sorted.reduce((acc, v) => acc + v, 0);
+      const mean = sum / n;
+      const mid = Math.floor(n / 2);
+      const median = n % 2 !== 0 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+      const min = sorted[0];
+      const max = sorted[n - 1];
+      const variance = sorted.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0) / n;
+      const std = Math.sqrt(variance);
+
+      document.getElementById('st-count').textContent = n;
+      document.getElementById('st-mean').textContent = mean.toFixed(2);
+      document.getElementById('st-median').textContent = median.toFixed(2);
+      document.getElementById('st-min').textContent = min.toFixed(2);
+      document.getElementById('st-max').textContent = max.toFixed(2);
+      document.getElementById('st-std').textContent = std.toFixed(2);
+
+      renderHistogram(sorted, min, max);
+    }
+
+    function renderHistogram(sorted, min, max) {
+      const container = document.getElementById('histogram');
+      container.innerHTML = '';
+      if (min === max) {
+        container.innerHTML = `<p class="note">すべて同一の値（${min}）です。</p>`;
+        return;
+      }
+
+      const bins = 4;
+      const step = (max - min) / bins;
+      const counts = new Array(bins).fill(0);
+
+      sorted.forEach(v => {
+        let idx = Math.floor((v - min) / step);
+        if (idx >= bins) idx = bins - 1;
+        counts[idx]++;
+      });
+
+      const maxCount = Math.max(...counts);
+
+      for (let i = 0; i < bins; i++) {
+        const low = (min + step * i).toFixed(1);
+        const high = (min + step * (i + 1)).toFixed(1);
+        const pct = maxCount > 0 ? (counts[i] / maxCount) * 100 : 0;
+
+        const row = document.createElement('div');
+        row.className = 'bar-item';
+        row.innerHTML = `
+          <span>${low}〜${high}</span>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+          <span class="bar-count">${counts[i]}件</span>
+        `;
+        container.appendChild(row);
+      }
+    }
+
+    function clearData() {
+      document.getElementById('raw-data').value = '';
+      analyzeData();
+    }
+
+    // 初期化
+    loadFromUrl();
+    updateSim();
+    analyzeData();
   </script>
 </body>
 </html>
